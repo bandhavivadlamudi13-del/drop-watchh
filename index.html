@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Drop Watch</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1d52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230b1d52'/%3E%3Cpolygon points='100,20 123.5,72 180,76 138,112 152,166 100,138 48,166 62,112 20,76 76.5,72' fill='%23a8c3f4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;700&family=Pinyon+Script&display=swap">
+<style>
+/* Layout: navy wall with a poster-style header, paper cards stuck on it. One column on phones, two from 860px.
+   World: blue riso. Navy, cobalt, powder blue, denim star patches, stitched edges, spiral, blueberry. */
+:root{
+  --wall:#0b1d52; --wall2:#10286b; --shadow:#050f33;
+  --paper:#eef3fc; --ink:#0b1d52; --cobalt:#2f5fe0; --sky:#a8c3f4; --ice:#dce7fb; --mute:#4b5f94; --stitch:#f6f1e3;
+  --display:'Big Shoulders Display','Impact','Arial Narrow',sans-serif;
+  --script:'Pinyon Script','Snell Roundhand','Brush Script MT',cursive;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(circle,rgba(168,195,244,.14) 1.1px,transparent 1.6px) 0 0/9px 9px,
+    var(--wall);
+  color:var(--ice);font:400 15px/1.45 var(--body);min-height:100vh;
+}
+.wrap{
+  max-width:980px;margin:0 auto;
+  padding-block:26px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.logo{position:relative;line-height:.82;padding-bottom:18px}
+h1{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(84px,26vw,150px);line-height:.8;text-transform:uppercase;letter-spacing:-.01em;color:var(--sky)}
+.logo .scr{position:absolute;left:34%;bottom:-6px;font-family:var(--script);font-size:clamp(44px,13vw,76px);line-height:1;color:var(--paper);text-shadow:3px 3px 0 var(--cobalt)}
+.art{flex:none;width:clamp(110px,30vw,170px)}
+.layout{display:grid;gap:22px;align-content:start}
+.layout>*{min-width:0}
+@media (min-width:860px){.layout{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+
+.card{background:var(--paper);color:var(--ink);border-radius:14px;padding:18px 16px;box-shadow:5px 5px 0 var(--shadow);min-width:0}
+h2.sec{margin:0 0 14px;font-family:var(--display);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase;letter-spacing:.03em}
+label{display:block;margin:0 0 5px;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+input[type="text"]{
+  width:100%;min-width:0;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:600 16px var(--body);
+}
+input::placeholder{color:#8d9cc4;font-weight:400}
+input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.row{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*{min-width:0}
+.err{margin:5px 0 0;min-height:1.1em;color:#b3123f;font-weight:700;font-size:13px}
+.hint{margin:0;color:var(--mute);font-size:13px}
+.btn{
+  appearance:none;cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:var(--cobalt);color:#fff;
+  font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:.06em;text-transform:uppercase;padding:9px 18px 7px;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.small{font-size:16px;padding:6px 12px 4px;box-shadow:2px 2px 0 var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn.ghost:active{transform:none}
+.btn.full{width:100%}
+
+/* summary + sort (sits on the wall) */
+.summary{display:grid;gap:12px}
+.stat-line{margin:0;color:var(--ice)}
+.stat-line b{font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:.03em;color:#fff}
+.sorts{display:flex;flex-wrap:wrap;gap:8px}
+.sort{
+  appearance:none;cursor:pointer;border:2px solid var(--sky);border-radius:999px;background:transparent;color:var(--ice);
+  padding:5px 14px;font:700 13px var(--body);
+}
+.sort[aria-pressed="true"]{background:var(--sky);color:var(--ink)}
+
+/* item cards */
+.list{display:grid;gap:22px;margin:0;padding:0;list-style:none}
+.item{position:relative}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.iname{margin:0;font-family:var(--display);font-weight:900;font-size:30px;line-height:1;text-transform:uppercase;overflow-wrap:anywhere}
+.store{margin:3px 0 0;color:var(--mute);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.store a{color:var(--cobalt);font-weight:700}
+.x{appearance:none;cursor:pointer;flex:none;width:34px;height:34px;border-radius:10px;border:2px solid transparent;background:transparent;color:var(--mute);font:400 22px/1 var(--body)}
+.x:hover{border-color:var(--ink);color:var(--ink)}
+.priceline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 4px}
+.price{font-family:var(--display);font-weight:900;font-size:58px;line-height:.9;font-variant-numeric:tabular-nums}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;border:2px solid var(--cobalt);border-radius:999px;padding:3px 11px;
+  font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt);
+}
+.badge.hit{background:var(--cobalt);color:#fff}
+.delta{margin:2px 0 0;font-weight:700;font-size:14px}
+.delta .dn{display:inline-block;background:var(--ice);border-radius:6px;padding:1px 8px}
+.delta .up{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 8px}
+.spark{display:block;width:100%;height:auto;margin:12px 0 4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.fact{background:var(--ice);border-radius:10px;padding:8px 10px}
+.fact span{display:block;font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.fact b{font-family:var(--display);font-weight:900;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.logform{display:flex;gap:10px;align-items:stretch}
+.logform .field{flex:1;display:flex;min-width:0}
+.logform .pre{display:flex;align-items:center;padding:0 10px;border:2px solid var(--ink);border-right:0;border-radius:10px 0 0 10px;background:var(--ice);font-family:var(--display);font-weight:900;font-size:22px}
+.logform input{border-radius:0 10px 10px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tgt-form{display:flex;gap:10px;margin-top:10px}
+.tgt-form input{flex:1}
+
+.empty{padding:26px 18px}
+.empty h2{margin:0 0 8px;font-family:var(--display);font-weight:900;font-size:34px;line-height:1;text-transform:uppercase}
+.empty p{margin:0 0 6px;color:var(--mute);max-width:44ch}
+.foot{margin:0;color:var(--sky);font-size:13px}
+.note{margin:10px 0 0;color:var(--mute);font-size:13px}
+
+.toast{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;pointer-events:none;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.toast div{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:440px;background:var(--paper);color:var(--ink);border-radius:14px;padding:11px 14px;font-weight:700;box-shadow:4px 4px 0 var(--shadow)}
+.toast button{appearance:none;cursor:pointer;border:0;background:transparent;color:var(--cobalt);font:800 13px var(--body);letter-spacing:.1em;text-transform:uppercase;padding:4px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="head">
+    <div class="logo"><h1>Drop</h1><span class="scr">watch</span></div>
+    <svg class="art" viewBox="0 0 170 150" aria-hidden="true">
+      <defs>
+        <filter id="fray" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="6"/>
+        </filter>
+        <pattern id="denim" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="#1d3f94"/>
+          <rect width="2" height="6" fill="#2a50b3" opacity=".7"/>
+        </pattern>
+        <radialGradient id="berry" cx=".38" cy=".32" r=".8">
+          <stop offset="0" stop-color="#3d5fb8"/><stop offset=".6" stop-color="#1c3a85"/><stop offset="1" stop-color="#0d2158"/>
+        </radialGradient>
+      </defs>
+      <g transform="translate(4 4)">
+        <polygon points="62,2 77,46 124,48 87,76 100,121 62,95 24,121 37,76 0,48 47,46" fill="#10286b" filter="url(#fray)"/>
+        <polygon points="62,2 77,46 124,48 87,76 100,121 62,95 24,121 37,76 0,48 47,46" fill="url(#denim)" filter="url(#fray)" transform="translate(0 0)"/>
+        <polygon points="62,24 71,50 99,51 77,68 85,95 62,79 39,95 47,68 25,51 53,50" fill="#8fb0ec"/>
+        <polygon points="62,24 71,50 99,51 77,68 85,95 62,79 39,95 47,68 25,51 53,50" fill="none" stroke="#f6f1e3" stroke-width="1.6" stroke-dasharray="4 3" stroke-linejoin="round" transform="translate(0 0)"/>
+      </g>
+      <svg id="spiral" x="96" y="6" width="66" height="66" viewBox="0 0 100 100"></svg>
+      <circle cx="118" cy="112" r="28" fill="url(#berry)"/>
+      <polygon points="118,98 121,106 130,106 123,111 126,120 118,115 110,120 113,111 106,106 115,106" fill="#0a1a48" opacity=".85"/>
+      <circle cx="40" cy="132" r="14" fill="#10286b" stroke="#a8c3f4" stroke-width="2"/>
+      <circle cx="40" cy="132" r="6.5" fill="#f6f1e3"/>
+      <text x="40" y="136" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="700" font-size="10" fill="#0b1d52">2</text>
+    </svg>
+  </header>
+
+  <div class="layout">
+    <form class="card" id="addForm" autocomplete="off" novalidate>
+      <h2 class="sec">Watch something</h2>
+      <div class="row">
+        <div>
+          <label for="inName">What is it</label>
+          <input type="text" id="inName" maxlength="60" placeholder="Wireless earbuds">
+        </div>
+        <div class="two">
+          <div>
+            <label for="inStore">Store</label>
+            <input type="text" id="inStore" maxlength="40" placeholder="Amazon">
+          </div>
+          <div>
+            <label for="inLink">Link</label>
+            <input type="text" id="inLink" inputmode="url" placeholder="paste the page">
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="inPrice">Price now ₹</label>
+            <input type="text" id="inPrice" inputmode="decimal" placeholder="4999">
+          </div>
+          <div>
+            <label for="inTarget">Buy at ₹ (optional)</label>
+            <input type="text" id="inTarget" inputmode="decimal" placeholder="3999">
+          </div>
+        </div>
+        <p class="err" id="addErr" role="alert" style="margin:0"></p>
+        <button class="btn full" type="submit">Start watching</button>
+        <p class="hint">Prices don't update by themselves. Each time you check the store, log what you see here and the drop shows up.</p>
+      </div>
+    </form>
+
+    <section class="summary" id="main">
+      <div id="sumBox" hidden>
+        <p class="stat-line" id="sumLine"></p>
+        <div class="sorts" id="sorts" role="group" aria-label="Sort items"></div>
+      </div>
+      <ul class="list" id="list"></ul>
+      <div class="card empty" id="empty">
+        <h2>Nothing on watch</h2>
+        <p>Add something you want but not at this price. Log the price whenever you check, and set a number you'd happily pay.</p>
+      </div>
+      <p class="foot" id="sync"></p>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toastWrap" hidden><div role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>Undo</button></div></div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var KEY='drop-watch-v1';
+  var MAX_ITEMS=60,MAX_LOGS=100;
+  var S={items:[]};
+  var sortBy='new',openTarget={};
+  var docRef=null,pending=0,chain=Promise.resolve();
+  var lastRemoved=null,toastTimer=null;
+  var NS='http://www.w3.org/2000/svg';
+
+  /*PURE*/
+  function stats(it){
+    var ps=it.h.map(function(p){return p[1]});
+    var cur=ps[ps.length-1],first=ps[0],prev=ps.length>1?ps[ps.length-2]:null;
+    var low=Math.min.apply(null,ps),high=Math.max.apply(null,ps);
+    return {
+      cur:cur,first:first,prev:prev,low:low,high:high,n:ps.length,
+      sinceFirst:first>0?(cur-first)/first*100:0,
+      sinceLast:prev!==null&&prev>0?(cur-prev)/prev*100:null,
+      hit:it.target!=null&&cur<=it.target,
+      gap:it.target!=null?cur-it.target:null
+    };
+  }
+  /*END*/
+
+  function r2(n){return Math.round(n*100)/100}
+  function fmt(n){
+    var whole=Math.round(Math.abs(n)*100)%100===0,s;
+    try{s=new Intl.NumberFormat('en-IN',{minimumFractionDigits:whole?0:2,maximumFractionDigits:2}).format(Math.abs(n))}catch(e){s=Math.abs(n).toFixed(whole?0:2)}
+    return (n<0?'-':'')+'₹'+s;
+  }
+  function pct(n){return (Math.abs(n)<10?Math.abs(n).toFixed(1).replace(/\.0$/,''):String(Math.round(Math.abs(n))))+'%'}
+  function parseMoney(v){
+    var n=Number(String(v||'').replace(/[,\s₹]/g,''));
+    if(!isFinite(n)||n<=0||n>1e8)return NaN;
+    return r2(n);
+  }
+  function uid(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3)}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+  function cleanLink(v){
+    v=String(v||'').trim();if(!v)return '';
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
+    try{var u=new URL(v);if(u.protocol==='https:'||u.protocol==='http:')return u.href.slice(0,300)}catch(e){}
+    return null;
+  }
+
+  function clean(d){
+    var out={items:[]};
+    if(!d||typeof d!=='object'||!Array.isArray(d.items))return out;
+    d.items.slice(0,MAX_ITEMS).forEach(function(it){
+      if(!it||typeof it.name!=='string'||!Array.isArray(it.h))return;
+      var h=[];
+      it.h.slice(0,MAX_LOGS).forEach(function(p){
+        if(Array.isArray(p)&&typeof p[0]==='number'&&typeof p[1]==='number'&&isFinite(p[1])&&p[1]>0)h.push([p[0],r2(p[1])]);
+      });
+      if(!h.length)return;
+      var link=typeof it.link==='string'?cleanLink(it.link):'';
+      out.items.push({
+        id:typeof it.id==='string'?it.id:uid(),
+        name:it.name.trim().slice(0,60)||'Item',
+        store:typeof it.store==='string'?it.store.trim().slice(0,40):'',
+        link:link||'',
+        target:(typeof it.target==='number'&&isFinite(it.target)&&it.target>0)?r2(it.target):null,
+        ts:typeof it.ts==='number'?it.ts:h[0][0],
+        h:h
+      });
+    });
+    return out;
+  }
+
+  function setSync(t){$('#sync').textContent=t}
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(!docRef)return;
+    var payload=JSON.parse(JSON.stringify({v:1,items:S.items,updated:Date.now()}));
+    var ref=docRef;
+    pending++;setSync('Saving…');
+    chain=chain.then(function(){return ref.set(payload)}).then(function(){
+      setSync('Synced to your account.');
+    },function(){
+      setSync("Couldn't sync just now. Your changes are saved on this device.");
+    }).then(function(){pending--});
+  }
+  function toast(msg,undo){
+    $('#toastMsg').textContent=msg;
+    $('#toastUndo').hidden=!undo;
+    $('#toastWrap').hidden=false;
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){$('#toastWrap').hidden=true},undo?6000:3500);
+  }
+
+  function spark(it){
+    var W=300,H=88,pad=10,ps=it.h.map(function(p){return p[1]}),n=ps.length;
+    var lo=Math.min.apply(null,ps),hi=Math.max.apply(null,ps);
+    if(it.target!=null){lo=Math.min(lo,it.target);hi=Math.max(hi,it.target)}
+    if(hi===lo){hi=lo+1;lo=lo-1}
+    var X=function(i){return n===1?W/2:pad+(W-2*pad)*i/(n-1)};
+    var Y=function(v){return pad+(H-2*pad)*(1-(v-lo)/(hi-lo))};
+    var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'spark',role:'img','aria-label':'Price history, '+n+' check'+(n===1?'':'s')});
+    if(it.target!=null){
+      svg.appendChild(sv('line',{x1:pad,x2:W-pad,y1:Y(it.target),y2:Y(it.target),stroke:'#2f5fe0','stroke-width':'1.5','stroke-dasharray':'5 4'}));
+      var t=sv('text',{x:W-pad,y:Math.max(11,Y(it.target)-5),'text-anchor':'end','font-size':'10','font-weight':'700',fill:'#2f5fe0','font-family':'Figtree,Arial,sans-serif'});
+      t.textContent='target';svg.appendChild(t);
+    }
+    if(n>1){
+      var d='';for(var i=0;i<n;i++)d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(ps[i]).toFixed(1);
+      svg.appendChild(sv('path',{d:d+'L'+X(n-1).toFixed(1)+' '+(H-2)+'L'+X(0).toFixed(1)+' '+(H-2)+'Z',fill:'#a8c3f4','fill-opacity':'.35'}));
+      svg.appendChild(sv('path',{d:d,fill:'none',stroke:'#0b1d52','stroke-width':'2.5','stroke-linejoin':'round','stroke-linecap':'round'}));
+    }
+    svg.appendChild(sv('circle',{cx:X(n-1),cy:Y(ps[n-1]),r:'5.5',fill:'#2f5fe0',stroke:'#eef3fc','stroke-width':'2.5'}));
+    return svg;
+  }
+
+  function starIcon(){
+    var s=sv('svg',{width:'12',height:'12',viewBox:'0 0 200 200','aria-hidden':'true'});
+    s.appendChild(sv('polygon',{points:'100,10 123.5,67.6 185.6,72.2 138,112.4 152.9,172.8 100,140 47.1,172.8 62,112.4 14.4,72.2 76.5,67.6',fill:'#fff'}));
+    return s;
+  }
+
+  function sorted(){
+    var a=S.items.map(function(it){return {it:it,s:stats(it)}});
+    if(sortBy==='drop')a.sort(function(x,y){return x.s.sinceFirst-y.s.sinceFirst});
+    else if(sortBy==='target')a.sort(function(x,y){
+      var gx=x.s.gap===null?1e12:x.s.gap,gy=y.s.gap===null?1e12:y.s.gap;return gx-gy;
+    });
+    else a.sort(function(x,y){return y.it.ts-x.it.ts});
+    return a;
+  }
+
+  function render(){
+    var has=S.items.length>0;
+    $('#empty').hidden=has;
+    $('#sumBox').hidden=!has;
+    var list=$('#list');list.textContent='';
+    if(!has)return;
+
+    var all=S.items.map(stats),hits=0,best=null;
+    S.items.forEach(function(it,i){
+      if(all[i].hit)hits++;
+      if(all[i].n>1&&all[i].sinceFirst<0&&(best===null||all[i].sinceFirst<best.p))best={p:all[i].sinceFirst,name:it.name};
+    });
+    var line=$('#sumLine');line.textContent='';
+    var b1=el('b',null,String(S.items.length));
+    line.appendChild(b1);line.appendChild(document.createTextNode(S.items.length===1?' item on watch · ':' items on watch · '));
+    line.appendChild(el('b',null,String(hits)));line.appendChild(document.createTextNode(' at your price'));
+    if(best)line.appendChild(document.createTextNode(' · biggest drop: '+best.name+' ('+'−'+pct(best.p)+')'));
+
+    var sorts=$('#sorts');sorts.textContent='';
+    [['new','Newest'],['drop','Biggest drop'],['target','Closest to target']].forEach(function(o){
+      var b=el('button','sort',o[1]);b.type='button';
+      b.setAttribute('aria-pressed',sortBy===o[0]?'true':'false');
+      b.addEventListener('click',function(){sortBy=o[0];render()});
+      sorts.appendChild(b);
+    });
+
+    sorted().forEach(function(row){
+      var it=row.it,s=row.s;
+      var li=el('li');var card=el('article','card item');
+      var top=el('div','item-top');
+      var left=el('div');
+      left.appendChild(el('h3','iname',it.name));
+      var st=el('p','store');
+      if(it.store)st.appendChild(document.createTextNode(it.store));
+      if(it.link){
+        if(it.store)st.appendChild(document.createTextNode(' · '));
+        var a=el('a',null,'Open page');a.href=it.link;a.target='_blank';a.rel='noopener noreferrer';st.appendChild(a);
+      }
+      if(it.store||it.link)left.appendChild(st);
+      top.appendChild(left);
+      var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','Stop watching '+it.name);
+      x.addEventListener('click',function(){removeItem(it.id)});
+      top.appendChild(x);
+      card.appendChild(top);
+
+      var pl=el('div','priceline');
+      pl.appendChild(el('span','price',fmt(s.cur)));
+      if(s.hit){var bd=el('span','badge hit');bd.appendChild(starIcon());bd.appendChild(document.createTextNode('At your price'));pl.appendChild(bd)}
+      else if(s.gap!==null){pl.appendChild(el('span','badge',fmt(s.gap)+' above target'))}
+      card.appendChild(pl);
+
+      var dl=el('p','delta');
+      if(s.sinceLast===null){dl.textContent='First price logged. Check again later.'}
+      else if(s.sinceLast<0){var sp=el('span','dn','↓ '+fmt(s.prev-s.cur)+' ('+pct(s.sinceLast)+') since last check');dl.appendChild(sp)}
+      else if(s.sinceLast>0){var sp2=el('span','up','↑ '+fmt(s.cur-s.prev)+' ('+pct(s.sinceLast)+') since last check');dl.appendChild(sp2)}
+      else dl.textContent='No change since last check.';
+      card.appendChild(dl);
+
+      card.appendChild(spark(it));
+
+      var facts=el('div','facts');
+      [['Lowest',fmt(s.low)],['Highest',fmt(s.high)],['Checks',String(s.n)]].forEach(function(f){
+        var d=el('div','fact');d.appendChild(el('span',null,f[0]));d.appendChild(el('b',null,f[1]));facts.appendChild(d);
+      });
+      card.appendChild(facts);
+
+      var form=el('form','logform');form.autocomplete='off';form.noValidate=true;
+      var fld=el('div','field');fld.appendChild(el('span','pre','₹'));
+      var inp=el('input');inp.type='text';inp.setAttribute('inputmode','decimal');inp.placeholder='Price you see now';
+      inp.id='log-'+it.id;inp.setAttribute('aria-label','Log a new price for '+it.name);
+      fld.appendChild(inp);form.appendChild(fld);
+      var lb=el('button','btn small','Log price');lb.type='submit';form.appendChild(lb);
+      var err=el('p','err');err.setAttribute('role','alert');
+      form.addEventListener('submit',function(e){
+        e.preventDefault();
+        var n=parseMoney(inp.value);
+        if(isNaN(n)){err.textContent='Enter the price as a number, like 4499.';inp.focus();return}
+        it.h.push([Date.now(),n]);
+        if(it.h.length>MAX_LOGS)it.h.splice(1,1);
+        save();render();
+        var ns=stats(it);
+        toast(ns.hit?'Logged '+fmt(n)+'. That is at your price.':'Logged '+fmt(n)+'.');
+      });
+      card.appendChild(form);card.appendChild(err);
+
+      var tools=el('div','tools');
+      var tb=el('button','btn small ghost',it.target!=null?'Change target':'Set a target');tb.type='button';
+      tb.addEventListener('click',function(){openTarget[it.id]=!openTarget[it.id];render();if(openTarget[it.id]){var f=$('#tgt-'+it.id);if(f)f.focus()}});
+      tools.appendChild(tb);
+      if(it.h.length>1){
+        var ub=el('button','btn small ghost','Undo last log');ub.type='button';
+        ub.addEventListener('click',function(){
+          var p=it.h.pop();save();render();
+          toast('Removed the '+fmt(p[1])+' log.',false);
+        });
+        tools.appendChild(ub);
+      }
+      card.appendChild(tools);
+
+      if(openTarget[it.id]){
+        var tf=el('form','tgt-form');tf.autocomplete='off';tf.noValidate=true;
+        var ti=el('input');ti.type='text';ti.id='tgt-'+it.id;ti.setAttribute('inputmode','decimal');ti.placeholder='Buy at ₹';
+        ti.setAttribute('aria-label','Target price for '+it.name);
+        if(it.target!=null)ti.value=String(it.target);
+        var ts=el('button','btn small','Save');ts.type='submit';
+        var terr=el('p','err');terr.setAttribute('role','alert');
+        tf.appendChild(ti);tf.appendChild(ts);
+        tf.addEventListener('submit',function(e){
+          e.preventDefault();
+          var v=ti.value.trim();
+          if(v===''){it.target=null}
+          else{var n=parseMoney(v);if(isNaN(n)){terr.textContent='Enter a number, or clear the box to remove the target.';ti.focus();return}it.target=n}
+          openTarget[it.id]=false;save();render();
+        });
+        card.appendChild(tf);card.appendChild(terr);
+      }
+      li.appendChild(card);list.appendChild(li);
+    });
+  }
+
+  function removeItem(id){
+    var i=S.items.findIndex(function(x){return x.id===id});
+    if(i<0)return;
+    lastRemoved={item:S.items[i],index:i};
+    S.items.splice(i,1);save();render();
+    toast('Stopped watching '+lastRemoved.item.name+'.',true);
+  }
+
+  $('#addForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('#inName').value.trim().slice(0,60),err=$('#addErr');
+    var price=parseMoney($('#inPrice').value);
+    var tRaw=$('#inTarget').value.trim(),target=null;
+    var link=cleanLink($('#inLink').value);
+    if(!name){err.textContent='Say what you are watching.';$('#inName').focus();return}
+    if(isNaN(price)){err.textContent='Enter the current price as a number, like 4999.';$('#inPrice').focus();return}
+    if(tRaw!==''){target=parseMoney(tRaw);if(isNaN(target)){err.textContent='The buy-at price should be a number, or leave it empty.';$('#inTarget').focus();return}}
+    if(link===null){err.textContent='That link does not look right. Paste the full page address, or leave it empty.';$('#inLink').focus();return}
+    if(S.items.length>=MAX_ITEMS){err.textContent='That is 60 items already. Stop watching one first.';return}
+    err.textContent='';
+    var now=Date.now();
+    S.items.push({id:uid(),name:name,store:$('#inStore').value.trim().slice(0,40),link:link,target:target,ts:now,h:[[now,price]]});
+    ['#inName','#inStore','#inLink','#inPrice','#inTarget'].forEach(function(s){$(s).value=''});
+    save();render();
+    toast('Watching '+name+' at '+fmt(price)+'.');
+  });
+
+  $('#toastUndo').addEventListener('click',function(){
+    if(!lastRemoved)return;
+    S.items.splice(Math.min(lastRemoved.index,S.items.length),0,lastRemoved.item);
+    lastRemoved=null;save();render();$('#toastWrap').hidden=true;
+  });
+
+  // spiral for the header art
+  (function(){
+    var host=document.getElementById('spiral');if(!host)return;
+    var d='';
+    for(var t=0;t<=4.6*Math.PI;t+=0.12){
+      var r=2+t*3.1,x=50+r*Math.cos(t),y=50+r*Math.sin(t);
+      d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    host.appendChild(sv('path',{d:d,fill:'none',stroke:'#2f5fe0','stroke-width':'10','stroke-linecap':'round','stroke-linejoin':'round'}));
+    host.appendChild(sv('path',{d:d,fill:'none',stroke:'#dce7fb','stroke-width':'2.6','stroke-linecap':'round','stroke-linejoin':'round'}));
+  })();
+
+  try{var raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){}
+  render();
+
+  (async function(){
+    var user=null,db=null;
+    try{if(window.claude&&window.claude.use){user=await window.claude.use('user');db=await window.claude.use('db')}}catch(e){}
+    var id=null;
+    try{id=user?await user.id():null}catch(e){}
+    if(!db||!id){setSync('Saved on this device only.');return}
+    try{docRef=db.doc('data/users/'+id+'/drops')}catch(e){setSync('Saved on this device only.');return}
+    var timer=setTimeout(function(){setSync("Can't reach your synced copy yet. Showing what is saved on this device.")},10000);
+    docRef.onSnapshot(function(snap){
+      if(!snap.metadata.fromCache){clearTimeout(timer);if(pending===0)setSync('Synced to your account.')}
+      if(pending>0||snap.metadata.hasPendingWrites)return;
+      if(snap.exists){
+        S=clean(snap.data());
+        try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+        render();
+      }else if(!snap.metadata.fromCache&&S.items.length){
+        save();
+      }
+    },function(){
+      clearTimeout(timer);docRef=null;
+      setSync("Couldn't reach your synced copy. Saved on this device.");
+    });
+  })();
+})();
+</script>
+</body>
+</html>
